@@ -1,5 +1,3 @@
-import axios from "axios";
-
 export const response = await geminiClient.models.generateContent({
   model: "gemini-3-flash-preview",
   contents: "Hello",

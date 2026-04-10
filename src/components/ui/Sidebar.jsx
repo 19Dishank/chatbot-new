@@ -26,14 +26,14 @@ const Sidebar = memo(({ onLoadConvo, handleNewChat, setIsSidebarOpen, setRespons
     }, [sidebarItems]);
 
     // console.log(sidebarItems)
-    const handleLoadChat = useCallback((conversation) => {
-        let data = conversation.data;
+    const handleLoadChat = useCallback(async (conversation) => {
+        let data = await conversation.data;
         // console.log("conversation.id => ", conversation.id)
         if (conversation.id == currentChatId) return
         // console.log(data)
         if (typeof data === 'string') {
             try {
-                data = JSON.parse(data);
+                data = await JSON.parse(data);
             } catch (error) {
                 console.error("Failed to parse conversation data", error);
                 return;
@@ -101,15 +101,10 @@ const Sidebar = memo(({ onLoadConvo, handleNewChat, setIsSidebarOpen, setRespons
                                         onClick={() => handleLoadChat(ele)}
                                         className={`group relative flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-all
                                          ${isActive
-                                                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400'
+                                                ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400 border-l-4'
                                                 : 'text-gray-600 hover:bg-gray-200/50 dark:text-gray-400 dark:hover:bg-gray-800/50'
                                             }`}
                                     >
-
-                                        {isActive && (
-                                            <div className="absolute left-0 h-4 w-1 rounded-r-full bg-indigo-600" />
-                                        )}
-
                                         <span className="truncate capitalize">{ele.title || "Untitled Chat"}</span>
 
                                         <div className="flex items-center gap-0.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">

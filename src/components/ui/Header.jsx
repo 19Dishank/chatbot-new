@@ -1,5 +1,5 @@
 import { Menu, Moon, Sun } from "lucide-react"
-import { useCallback, memo, useContext, useEffect } from "react"
+import { useCallback, memo, useContext } from "react"
 import { ThemeContext } from "../../context/ThemeContext"
 
 const Header = memo(({ handleSaveConvo, chatTitle, isChatSaved, setIsSidebarOpen, isSidebarOpen, response }) => {

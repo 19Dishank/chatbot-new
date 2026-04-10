@@ -7,8 +7,10 @@ const Ask = ({ query, setQuery, handleGenerateClick, handleKeyDown, loading, set
 
     const models = [
         { label: "GPT-4", value: 'openai/gpt-oss-120b:free', isActive: true },
-        { label: "Gemma 3", value: 'google/gemma-3-27b-it:free', isActive: false },
         { label: "Nemotron 3", value: 'nvidia/nemotron-3-super-120b-a12b:free', isActive: true },
+        { label: "openrouter", value: 'openrouter/free', isActive: true },
+        { label: "Liquid thinking", value: 'liquid/lfm-2.5-1.2b-thinking:free', isActive: true },
+        { label: "Liquid instruct", value: 'liquid/lfm-2.5-1.2b-instruct:free', isActive: true },
     ]
     // console.log(isChatSaved)
     const handleChange = useCallback((e) => {

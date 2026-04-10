@@ -1,5 +1,5 @@
-import { BotMessageSquare, Sparkles, MessageCircle, Zap } from 'lucide-react'
-import { memo, useEffect, useRef, useState } from 'react'
+import { BotMessageSquare } from 'lucide-react'
+import { memo, useEffect, useRef } from 'react'
 import MarkdownRenderer from '../helper/MarkdownRenderer'
 import IdealScreen from './ui/IdealScreen'
 import toast from 'react-hot-toast'
@@ -9,7 +9,6 @@ import Loader from './ui/Loader'
 const ChatUI = ({ loading, error, response, axiosError, isChatLoading }) => {
     const chatEndRef = useRef(null)
     const errorMessage = axiosError?.data?.error?.message || axiosError?.message || error;
-
     // Smooth scroll to bottom on response change
     useEffect(() => {
         if (chatEndRef.current) {
@@ -19,8 +18,6 @@ const ChatUI = ({ loading, error, response, axiosError, isChatLoading }) => {
     useEffect(() => {
         if (errorMessage) {
             toast.error(errorMessage, errorToastTheme);
-
-
         }
     }, [errorMessage, error, axiosError]);
     if (isChatLoading) return <Loader />

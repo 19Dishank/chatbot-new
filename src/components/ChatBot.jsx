@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useContext, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { generateContent } from '../services/generateContent';
 import Header from './ui/Header';
 // import ChatUI from './ChatUI';
@@ -8,7 +8,6 @@ import { interceptorErrors } from '../configs/openrouterClient';
 import Sidebar from './ui/Sidebar';
 import toast from 'react-hot-toast';
 import Loader from './ui/Loader';
-import { ThemeContext } from '../context/ThemeContext';
 
 const ChatBot = () => {
     const [model, setModel] = useState("openai/gpt-oss-120b:free")

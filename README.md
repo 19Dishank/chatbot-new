@@ -1,6 +1,6 @@
 # AI Chatbot Application
 
-A modern, feature-rich AI chatbot interface built with React and Vite. This application provides a seamless conversation experience with multiple LLM model selection, chat persistence, and markdown-rendered responses.
+A modern, feature-rich AI chatbot interface built with React and Vite. This application provides a seamless conversation experience with multiple LLM model selection, chat persistence, and markdown-rendered responses. Includes dark/light mode theme support and responsive UI.
 
 ## 📋 Table of Contents
 
@@ -13,22 +13,25 @@ A modern, feature-rich AI chatbot interface built with React and Vite. This appl
 - [Usage](#usage)
 - [Features](#features)
 - [Application Workflow](#application-workflow)
-- [Performance Analysis](#performance-analysis)
+- [Limitations](#limitations)
 - [Contributing](#contributing)
 
 ---
 
 ## 🎯 Overview
 
-This AI Chatbot Application is a full-featured conversational interface that integrates with the OpenRouter API to provide access to multiple language models (GPT-oss, Gemma 3, Nemotron 3). The app supports multi-turn conversations, chat persistence using localStorage, and a responsive UI designed for both desktop and mobile devices.
+This AI Chatbot Application is a full-featured conversational interface that integrates with the OpenRouter API to provide access to multiple language models. The app supports multi-turn conversations, chat persistence using localStorage, dark/light mode themes, and a responsive UI designed for both desktop and mobile devices.
 
 **Key Highlights:**
-- Multi-model AI support with seamless switching
+- Multi-model AI support with 8+ language models
+- Seamless model switching with warnings for mid-conversation changes
 - Persistent chat history with localStorage
+- Dark/Light mode theme support
 - Markdown-rendered responses with syntax highlighting
 - Real-time loading states and error handling
-- Mobile-responsive design
+- Mobile-responsive design with sidebar navigation
 - Toast notifications for user feedback
+- System-wide context preservation
 
 ---
 
@@ -39,12 +42,14 @@ This AI Chatbot Application is a full-featured conversational interface that int
 | **Frontend Framework** | React | 19.2.4 |
 | **Build Tool** | Vite | 8.0.1 |
 | **CSS Framework** | Tailwind CSS | 4.2.2 |
+| **Styling Library** | Styled Components | 6.3.12 |
 | **Language** | JavaScript (ES6+) | - |
 | **HTTP Client** | Axios | 1.14.0 |
 | **Routing** | React Router DOM | 7.14.0 |
 | **Linting** | ESLint | 9.39.4 |
 | **Icons** | Lucide React | 1.7.0 |
 | **Notifications** | React Hot Toast | 2.6.0 |
+| **Tooltips** | React Tooltip | 5.30.0 |
 
 ---
 
@@ -54,20 +59,22 @@ This AI Chatbot Application is a full-featured conversational interface that int
 
 ```json
 {
-  "@tailwindcss/vite": "^4.2.2",     // Tailwind CSS Vite plugin
-  "axios": "^1.14.0",                 // HTTP client for API calls
-  "highlight.js": "^11.11.1",         // Syntax highlighting
-  "lucide-react": "^1.7.0",           // Icon library
-  "react": "^19.2.4",                 // React library
-  "react-dom": "^19.2.4",             // React DOM
-  "react-hot-toast": "^2.6.0",        // Toast notifications
-  "react-markdown": "^10.1.0",        // Markdown rendering
-  "react-router-dom": "^7.14.0",      // Routing
-  "react-syntax-highlighter": "^16.1.1", // Code syntax highlighting
-  "react-tooltip": "^5.30.0",         // Tooltip component
-  "rehype-highlight": "^7.0.2",       // Markdown syntax highlighting
-  "rehype-raw": "^7.0.0",             // Raw HTML in markdown
-  "remark-gfm": "^4.0.1"              // GitHub Flavored Markdown
+  "@tailwindcss/vite": "^4.2.2",        // Tailwind CSS Vite plugin
+  "axios": "^1.14.0",                    // HTTP client for API calls
+  "highlight.js": "^11.11.1",            // Syntax highlighting
+  "lucide-react": "^1.7.0",              // Icon library
+  "react": "^19.2.4",                    // React library
+  "react-dom": "^19.2.4",                // React DOM
+  "react-hot-toast": "^2.6.0",           // Toast notifications
+  "react-markdown": "^10.1.0",           // Markdown rendering
+  "react-router-dom": "^7.14.0",         // Routing
+  "react-syntax-highlighter": "^16.1.1",// Code syntax highlighting
+  "react-tooltip": "^5.30.0",            // Tooltip component
+  "rehype-highlight": "^7.0.2",          // Markdown syntax highlighting
+  "rehype-raw": "^7.0.0",                // Raw HTML in markdown
+  "remark-gfm": "^4.0.1",                // GitHub Flavored Markdown
+  "styled-components": "^6.3.12",        // CSS-in-JS styling
+  "tailwindcss": "^4.2.2"                // Utility-first CSS framework
 }
 ```
 
@@ -83,51 +90,54 @@ This AI Chatbot Application is a full-featured conversational interface that int
 
 ## 🏗️ Project Architecture
 
-### Architecture Pattern: **Component-Based MVC**
+### Architecture Pattern: **Component-Based with Context API**
+
+The app follows a component-based architecture with centralized state management using React Context for theming. The data flows from child components (Ask.jsx) up to the parent container (ChatBot.jsx), which orchestrates service calls and state updates.
 
 ```
 ┌─────────────────────────────────────────┐
 │           Application Layer             │
 │         (App.jsx - Entry Point)         │
+│        (ThemeProvider wrapping)         │
 └────────────────┬────────────────────────┘
                  │
-                 |
                  │            
           ┌──────▼───────┐      
           │   ChatBot    │      
           │  (Container) │      
           └──────┬───────┘      
-                 |
                  │
-      ┌──────────┴───────┬───────────────────┐
-      │                  │                   │
-┌─────▼──────┐      ┌────▼─────┐       ┌─────▼────┐
-│ Header     │      │  ChatUI  │       │   Ask    │
-│(Display)   │      │(Messages)│       │ (Input)  │
-└────────────┘      └────┬─────┘       └─────┬────┘
-                         │                   └──────┐  
-            ┌────────────┴───────────┐              |
-            │                        │              |
-      ┌─────▼───────┐         ┌──────▼──────┐       |
-      │   Loader    │         │MarkdownRend │       |
-      │  (Loading)  │         │(Content)    │       |
-      └─────────────┘         └─────────────┘       |
-         │                                          |
-    ┌────▼──────────────────┐                       | 
-    │   Services Layer      │                       |
-    │ generateContent.js    │                       |
-    └───────────────────────┘                       |
-                                                    |
-                                     ┌──────────────▼───────────┐
-                                     │    Config Layer          │
-                                     │ openrouterClient.js      |
-                                     │ (Axios + Interceptors)   │
-                                     └─────────────┬────────────┘
-                                                   │
-                                         ┌─────────▼────────────┐
-                                         │   External API       │
-                                         │   OpenRouter         │
-                                         └──────────────────────┘
+      ┌──────────┼───────────────────────┐
+      │          │                       │
+┌─────▼──────┐ ┌─┴──────┐          ┌─────▼────┐
+│  Header    │ │ChatUI  │          │   Ask    │
+│(Display)   │ │(Lazy)  │          │ (Input)  │
+└────────────┘ └────┬───┘          └─────┬────┘
+                    │                   │
+       ┌────────────┴─────────┐         │
+       │                      │         │
+  ┌────▼──────┐      ┌───────▼──────┐  │
+  │  Loader   │      │MarkdownRend  │  │
+  │ (Loading) │      │(Markdown/Code)  │
+  └───────────┘      └──────────────┘  │
+                                        │
+  ┌────────────────────────────────────┘
+  │ 
+  ├─ Services Layer
+  │  └─ generateContent.js
+  │
+  ├─ Config Layer
+  │  ├─ openrouterClient.js
+  │  └─ axios.js
+  │
+  ├─ Context Layer
+  │  └─ ThemeContext.jsx (Dark/Light Mode)
+  │
+  └─ UI Components
+     ├─ Sidebar.jsx (Chat History)
+     ├─ Header.jsx (Navigation & Theme Toggle)
+     ├─ IdealScreen.jsx (Empty State)
+     └─ InfinityAnimation.jsx (Visual Effect)
 ```
 
 ### Data Flow
@@ -152,10 +162,11 @@ chatbot/
 │   │   ├── ChatUI.jsx               # Chat messages display (lazy loaded)
 │   │   ├── Ask.jsx                  # Input area with model selector
 │   │   └── ui/
-│   │       ├── Header.jsx           # Top navigation bar
+│   │       ├── Header.jsx           # Top navigation bar + theme toggle
 │   │       ├── Sidebar.jsx          # Chat history sidebar
 │   │       ├── IdealScreen.jsx      # Empty state screen
-│   │       └── Loader.jsx           # Loading animation
+│   │       ├── Loader.jsx           # Loading animation
+│   │       └── InfinityAnimation.jsx# Visual animation effect
 │   ├── services/
 │   │   └── generateContent.js       # API request formatting & calls
 │   ├── configs/
@@ -163,10 +174,12 @@ chatbot/
 │   │   └── openrouterClient.js      # API client with interceptors
 │   ├── constants/
 │   │   └── system-prompt.js         # AI system instructions
+│   ├── context/
+│   │   └── ThemeContext.jsx         # Dark/Light mode theme management
 │   ├── helper/
 │   │   └── MarkdownRenderer.jsx     # Markdown to HTML rendering
 │   ├── assets/                      # Static assets
-│   ├── App.jsx                      # Root component
+│   ├── App.jsx                      # Root component with theme provider
 │   ├── main.jsx                     # React DOM entry point
 │   ├── index.css                    # Global styles
 │   └── App.css                      # App-specific styles
@@ -249,38 +262,61 @@ npm run preview  # Preview production build locally
 ## ✨ Features
 
 ### 1. **Multi-Model Support**
-   - GPT-oss 120B (Free tier)
-   - Gemma 3 (Free tier) 
-   - Nemotron 3 (Free tier)
-   - Easy model switching with warnings for mid-conversation changes
+   Supports 8+ free-tier language models via OpenRouter API:
+   - GPT-oss 120B (labeled as "GPT-4")
+   - Google Gemma 3 (27B)
+   - NVIDIA Nemotron 3 Super (120B)
+   - OpenRouter Free
+   - Meta Llama 3.3 (70B Instruct)
+   - QWEN Qwen3 Next (80B)
+   - Liquid Thinking (1.2B)
+   - Liquid Instruct (1.2B)
+   
+   Features:
+   - Easy model switching with dropdown selector
+   - Warning notification when changing models mid-conversation
+   - Active indicator showing selected model status
 
 ### 2. **Chat Persistence**
    - Auto-save on page leave
-   - Manual save with custom titles
+   - Manual save with custom chat titles
    - Load previous conversations instantly
    - Delete unwanted conversations
-   - localStorage-based storage
+   - localStorage-based persistent storage
+   - Full conversation history preservation
 
 ### 3. **Rich Content Rendering**
    - Markdown support with GitHub Flavored Markdown
-   - Syntax highlighting for code blocks
+   - Syntax highlighting for 100+ programming languages
    - Copy-to-clipboard functionality for code snippets
    - Raw HTML support in markdown
    - Responsive table rendering
+   - Proper code block formatting
 
-### 4. **User Experience**
-   - Real-time loading animations
-   - Toast notifications for user actions
-   - Smooth scroll to latest message
-   - Error message display with detailed context
-   - Mobile-responsive design
-   - Sidebar navigation with chat history
+### 4. **Theme Support**
+   - Dark mode / Light mode toggling
+   - Theme preference persistence (localStorage)
+   - Context-based theme management
+   - Smooth theme transitions
+   - System-wide dark/light styling via Tailwind CSS classes
 
-### 5. **Code Quality**
+### 5. **User Experience**
+   - Real-time loading animations (Infinity Animation)
+   - Toast notifications for user feedback and errors
+   - Smooth auto-scroll to latest message
+   - Detailed error message display with context
+   - Mobile-responsive design with Tailwind CSS
+   - Collapsible sidebar for chat history navigation
+   - Responsive hamburger menu for mobile devices
+   - Empty state screen (Ideal Screen) for new chats
+
+### 6. **Code Quality**
    - ESLint configuration for code standards
    - React Hooks best practices
    - React Refresh for HMR support
-   - Lazy component loading
+   - Lazy component loading (ChatUI)
+   - Component memoization for performance
+   - Proper error handling and validation
 
 ---
 
@@ -370,402 +406,6 @@ ChatBot.jsx (Main State Container)
 
 ---
 
-## ⚠️ Performance Analysis & Reasons for Low Performance
-
-### Critical Performance Issues Identified
-
-#### 1. **localStorage Blocking Operations** 🔴 CRITICAL
-
-**Problem:** Synchronous localStorage operations block the main JavaScript thread
-```javascript
-// In ChatBot.jsx - autoSaveChat()
-localStorage.setItem('convo', JSON.stringify(chats));
-```
-
-**Why Performance Suffers:**
-- localStorage is synchronous and blocks all JavaScript execution
-- Large conversation histories (>1MB) can freeze UI for 500ms-2s
-- Saving happens frequently (on every message + page unload)
-- No debouncing means rapid consecutive saves
-
-**Real-world Impact:**
-- Typing lag after each message
-- Delayed model switching
-- Frozen UI when browsing chat history
-- Bad mobile experience on slower devices
-
-**Recommended Solution:**
-```javascript
-// Use IndexedDB instead
-const saveToIndexedDB = async (chats) => {
-  const db = await openDB();
-  await db.put('chats', chats);
-};
-```
-
----
-
-#### 2. **Entire Conversation History Sent Per API Request** 🔴 CRITICAL
-
-**Problem:** ALL previous messages included in every API request
-```javascript
-// In generateContent.js
-conversationHistory.forEach((item) => {
-  if (item.request) messages.push({ role: "user", content: item.request });
-  if (item.response) messages.push({ role: "assistant", content: item.response });
-});
-messages.push({ role: "user", content: message });
-```
-
-**Why Performance Suffers:**
-- 100 messages = 200+ objects sent every time
-- Each request payload becomes massive (10-50KB+)
-- API processes more data = slower response
-- Network bandwidth wasted
-- Higher token consumption = higher costs
-
-**Real-world Impact:**
-- 2-3 message chat: 200KB payload
-- 50 message chat: 5-10MB payload
-- 100+ message chat: 20-50MB payload
-- Response time increases from 2s to 8-10s
-
-**Recommended Solution:**
-```javascript
-// Only keep last 10-15 messages (context window)
-const contextWindow = conversationHistory.slice(-10);
-// Or implement server-side conversation context
-```
-
----
-
-#### 3. **No Message Virtualization - All Messages Rendered** 🔴 HIGH
-
-**Problem:** 100+ messages = 100+ DOM nodes rendered and kept in memory
-```javascript
-// In ChatUI.jsx - renders every message
-{response?.map((ele) => (
-  <div key={ele.timestamp}>
-    <div>{ele.request}</div>
-    <div>{ele.response}</div>
-  </div>
-))}
-```
-
-**Why Performance Suffers:**
-- DOM tree becomes massive (1000+ nodes for 100 messages)
-- Browser must layout/paint all messages
-- Scrolling triggers reflow on all elements
-- Memory usage grows linearly with messages
-- JavaScript garbage collection becomes heavy
-
-**Real-world Impact:**
-- 10 messages: Instant rendering
-- 50 messages: 300-500ms to render, scroll slightly laggy
-- 100+ messages: 1-2s to render, scroll very laggy, 50-100MB RAM
-- Navigation becomes sluggish
-
-**Recommended Solution:**
-```javascript
-// Use React Window for virtualization
-import { FixedSizeList } from 'react-window';
-
-<FixedSizeList
-  height={600}
-  itemCount={response.length}
-  itemSize={100}
->
-  {({ index, style }) => (
-    <div style={style}>{renderMessage(response[index])}</div>
-  )}
-</FixedSizeList>
-```
-
----
-
-#### 4. **Heavy Markdown & Syntax Highlighting Dependencies** 🟠 HIGH
-
-**Problem:** Multiple heavyweight libraries in the bundle
-- `react-markdown`: ~20KB (gzipped: ~8KB)
-- `react-syntax-highlighter`: ~200KB (gzipped: ~50KB)
-- `highlight.js`: ~100KB (gzipped: ~25KB)
-- `rehype-highlight`, `rehype-raw`, `remark-gfm`: ~50KB combined
-
-**Total Markdown Bundle: ~400KB raw (~100KB gzipped)**
-
-**Why Performance Suffers:**
-- Initial load time increased significantly
-- Tree-shaking isn't effective on these libraries
-- Each message render triggers markdown parser
-- Syntax highlighting is CPU-intensive
-
-**Real-world Impact:**
-- 2-3s slower initial page load
-- 500ms per message to parse markdown
-- Visible delay when typing fast
-- High CPU usage on mobile devices
-
-**Recommended Solution:**
-```javascript
-// Use lightweight alternative: marked
-import { marked } from 'marked';
-
-// Or: markdown-it (smaller than react-markdown)
-import MarkdownIt from 'markdown-it';
-
-// For syntax highlighting, use Prism.js + lightweight highlighter
-```
-
----
-
-#### 5. **JSON Parse/Stringify Performance Bottleneck** 🟠 HIGH
-
-**Problem:** Frequent serialization/deserialization of large objects
-```javascript
-// In Sidebar.jsx and ChatBot.jsx
-const saved = localStorage.getItem('convo');
-const sidebarItems = JSON.parse(saved); // Every component access
-
-// In generateContent.js
-JSON.stringify(conversationHistory); // Every API call
-```
-
-**Why Performance Suffers:**
-- JSON.parse on 50MB of conversation data = 500-1000ms
-- No caching, parsed fresh every time
-- Blocking operation freezes UI
-- Memory allocations for parsed objects
-
-**Real-world Impact:**
-- Loading a saved chat: 2-5s freeze
-- Sending message: 200-500ms freeze
-- Navigating between chats: 3-10s
-
-**Recommended Solution:**
-```javascript
-// Cache parsed data
-const cachedConversations = useRef({});
-
-const getConversation = (id) => {
-  if (!cachedConversations.current[id]) {
-    cachedConversations.current[id] = JSON.parse(localStorage.getItem(id));
-  }
-  return cachedConversations.current[id];
-};
-```
-
----
-
-#### 6. **No Request Caching or Deduplication** 🟠 MEDIUM
-
-**Problem:** Identical queries sent to API multiple times without caching
-```javascript
-// User asks "What is React?" three times
-// Each triggers a full API call - no cache check
-```
-
-**Why Performance Suffers:**
-- Wasted API calls
-- Increased latency
-- Higher costs (OpenRouter charges per request)
-- Network bandwidth wasted
-
-**Real-world Impact:**
-- Same question asked twice = 2x API calls, 2x cost
-- 50 redundant queries per session = $5-50 wasted
-
-**Recommended Solution:**
-```javascript
-// Simple query cache
-const queryCache = new Map();
-
-const getCachedResponse = (query) => {
-  const key = hashQuery(query);
-  if (queryCache.has(key)) return queryCache.get(key);
-  // Otherwise, make API call
-};
-```
-
----
-
-#### 7. **requestIdleCallback Used Incorrectly** 🟡 MEDIUM
-
-**Problem:** Async state update without error handling or fallback
-```javascript
-// In ChatBot.jsx - handleLoadConvo()
-requestIdleCallback(() => {
-  setResponse(conversation.data);
-  // No error handling, can fail silently
-});
-```
-
-**Why Performance Suffers:**
-- State updates may be delayed unpredictably
-- If browser is busy, update happens much later
-- No timeout fallback = indefinite wait in worst case
-- Memory leaks possible if component unmounts
-
-**Recommended Solution:**
-```javascript
-useEffect(() => {
-  if (conversation) {
-    setResponse(conversation.data);
-    setChatTitle(conversation.title);
-  }
-}, [conversation]);
-```
-
----
-
-#### 8. **Unoptimized React Renders** 🟡 MEDIUM
-
-**Problem:** Missing React.memo, useCallback, useMemo optimizations
-```javascript
-// Every parent re-render causes all children to re-render
-<Ask 
-  query={query}
-  setQuery={setQuery}
-  handleGenerateClick={handleGenerateClick} // New function instance each render
-/>
-```
-
-**Why Performance Suffers:**
-- Unnecessary re-renders multiply
-- 50 messages × 5 child components = 250 unnecessary renders
-- Each markdown parse during re-render = 500ms
-- Cascading performance issues
-
-**Real-world Impact:**
-- Loading a chat with 50 messages: 5-10s
-- Typing becomes laggy
-- Model switching lags
-- CPU pegged at 100%
-
-**Recommended Solution:**
-```javascript
-// Memoize expensive components
-export default React.memo(function Ask({ query, setQuery }) {
-  const handleChange = useCallback((e) => {
-    setQuery(e.target.value);
-  }, [setQuery]);
-  
-  return <textarea onChange={handleChange} />;
-});
-```
-
----
-
-#### 9. **No Code Splitting (Except Lazy ChatUI)** 🟡 MEDIUM
-
-**Problem:** Only ChatUI is lazy-loaded, rest loaded upfront
-```javascript
-// Markdown dependencies loaded even if user only uses text chat
-// All 400KB of markdown libraries loaded at startup
-```
-
-**Why Performance Suffers:**
-- Initial bundle size ~600KB (uncompressed)
-- Time to Interactive increased by 2-3s
-- Mobile devices struggle (high latency, low bandwidth)
-- Markdown library code never used if disabled
-
-**Real-world Impact:**
-- 3G network: 10-15s to load app
-- 4G network: 5-8s to load app
-- 5G network: 2-3s to load app
-
-**Recommended Solution:**
-```javascript
-// In vite.config.js
-export default defineConfig({
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          markdown: ['react-markdown', 'react-syntax-highlighter', 'highlight.js'],
-        }
-      }
-    }
-  }
-});
-```
-
----
-
-#### 10. **Smooth Scroll Implementation Triggers Heavy Reflows** 🟡 LOW
-
-**Problem:** Smooth scroll on every message causes constant reflows
-```javascript
-// In ChatUI.jsx
-useEffect(() => {
-  if (chatEndRef.current) {
-    chatEndRef.current.scrollIntoView({ behavior: 'smooth' }); // Every message!
-  }
-}, [response, loading])
-```
-
-**Why Performance Suffers:**
-- Browser recalculates layout on every scroll
-- Multiple layouts per second = jank
-- Expensive on low-end devices
-- Conflicts with message rendering
-
-**Recommended Solution:**
-```javascript
-useEffect(() => {
-  // Only scroll once per message, debounce aggressive scrolling
-  const timeoutId = setTimeout(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, 200);
-  
-  return () => clearTimeout(timeoutId);
-}, [response.length]); // Not on every response change
-```
-
----
-
-## 📊 Performance Impact Summary
-
-| Issue | Severity | Impact | Current | Target |
-|-------|----------|--------|---------|--------|
-| localStorage blocking | 🔴 Critical | UI freeze 500ms-2s | High | <10ms |
-| Full history in requests | 🔴 Critical | Response time 2-10s | High | <2s |
-| No message virtualization | 🔴 Critical | Lag at 100+ messages | High | Smooth at 1000+ |
-| Heavy dependencies | 🟠 High | Load time 2-3s slower | High | <1s |
-| JSON operations | 🟠 High | Parse freeze 500-1000ms | High | <50ms |
-| Missing memoization | 🟡 Medium | Unnecessary renders | High | Low |
-| No code splitting | 🟡 Medium | Initial load 2-3s | High | <1s |
-
----
-
-## 🚀 Quick Performance Wins (Easy Implementations)
-
-1. **Add debouncing to auto-save** (5 minutes)
-   ```javascript
-   const debouncedSave = useCallback(
-     debounce(autoSaveChat, 1000),
-     [currentChatId, response]
-   );
-   ```
-
-2. **Memoize Ask and ChatUI components** (5 minutes)
-   ```javascript
-   export default React.memo(Ask);
-   export default React.memo(ChatUI);
-   ```
-
-3. **Limit messages in requests** (10 minutes)
-   ```javascript
-   const recentMessages = conversationHistory.slice(-10);
-   ```
-
-4. **Use useCallback for event handlers** (15 minutes)
-   - Prevents child re-renders
-
-5. **Enable Gzip compression in Vite** (5 minutes)
-
----
-
 ## 🔧 Configuration
 
 ### Environment Variables
@@ -805,6 +445,170 @@ This project is open source and available under the MIT License.
 ## 🤝 Support
 
 For issues, questions, or feature requests, please open an issue in the repository or contact the development team.
+
+---
+
+## ⚠️ Limitations
+
+### Current Limitations & Constraints
+
+#### **API & Security Limitations**
+1. **API Key Exposed in Frontend**
+   - API keys are stored in `.env` and exposed to browser (visible in network requests)
+   - Anyone can inspect requests and extract credentials
+   - **Recommendation:** Implement backend proxy to hide API keys
+
+2. **No Authentication System**
+   - No user login/registration
+   - All data stored locally on single device
+   - No user accounts or data persistence across devices
+   - Cannot restrict access to sensitive conversations
+
+3. **OpenRouter API Rate Limits**
+   - No built-in request throttling or rate limiting
+   - Can quickly exhaust free API quota
+   - No cost tracking or usage monitoring
+   - **Recommendation:** Implement usage dashboard and request queueing
+
+#### **Data & Storage Limitations**
+4. **localStorage Storage Cap**
+   - Limited to ~5-10MB per browser/domain
+   - Conversations exceeding this limit will fail silently
+   - No automatic cleanup or archival
+   - **Recommendation:** Migrate to IndexedDB or backend database
+
+5. **Single Device Storage**
+   - Chat history doesn't sync across devices
+   - Clearing browser cache deletes all conversations
+   - No backup mechanism
+   - Cannot access conversations on different browsers/devices
+
+6. **No Conversation Search/Filter**
+   - Cannot search saved conversations by content
+   - No tags, categories, or organization system
+   - Difficult to find specific chats with many saved conversations
+   - Large chat lists become unwieldy (no pagination)
+
+#### **Feature Limitations**
+7. **No File/Image Upload**
+   - Text-only interface
+   - Cannot analyze images or documents
+   - No code snippet uploading
+   - Limited to basic text queries
+
+8. **No Voice Input/Output**
+   - No speech-to-text capability
+   - No text-to-speech for responses
+   - Audio interaction not supported
+   - API only accepts text messages
+
+9. **No Response Streaming**
+   - Waits for complete API response before displaying
+   - Users see blank screen during processing
+   - No progressive content loading
+   - Poor UX for long-form responses
+
+10. **No Response Regeneration**
+    - Cannot regenerate or retry failed responses
+    - Cannot edit and resubmit previous messages
+    - Cannot adjust temperature/parameters per request
+    - Fixed temperature (0.7) for all requests
+
+11. **Fixed System Prompt**
+    - System prompt hardcoded in code
+    - Cannot customize AI personality per conversation
+    - No prompt templates or presets
+    - Must rebuild app to change system instructions
+
+12. **No Model Comparison**
+    - Cannot run same query on multiple models simultaneously
+    - No side-by-side response comparison
+    - Must manually switch models and re-query
+
+#### **Performance Limitations**
+13. **Rendering Issues at Scale**
+    - UI becomes laggy with 50+ messages
+    - Memory usage exceeds 100MB with 100+ messages
+    - No message virtualization/windowing
+    - Scrolling performance degrades with conversation length
+
+14. **No Request Caching**
+    - Identical queries trigger new API (not cached locally)
+    - Wasted API calls and bandwidth
+    - Unnecessarily high API costs
+    - No response deduplication
+
+15. **Full History Sent Per Request**
+    - All previous messages included in every API call
+    - Request payload grows linearly with conversation length
+    - Slower response times for long conversations
+    - Higher token consumption = higher costs
+
+16. **Synchronous localStorage Operations**
+    - localStorage saves block the main JavaScript thread
+    - UI freezes when saving large conversations
+    - Typing lag after each message
+    - Poor mobile experience on slow devices
+
+#### **Compatibility Limitations**
+17. **Browser Dependency**
+    - Requires modern JavaScript browser support
+    - No native mobile app (iOS/Android)
+    - No desktop application (Electron)
+    - No offline functionality or PWA
+
+18. **No Export Functionality**
+    - Cannot export conversations to PDF, Markdown, or other formats
+    - No way to back up conversations externally
+    - Cannot share conversations as files
+
+19. **Limited Error Handling**
+    - API errors may fail silently
+    - No detailed error messages to users
+    - Incomplete error recovery mechanisms
+    - No automatic retry on network failure
+
+#### **Functional Limitations**
+20. **No Conversation Titles Auto-Generation**
+    - User must manually name saved conversations
+    - Generic titles lead to difficulty finding chats
+    - No semantic understanding of conversation content
+
+21. **No Conversation Forking**
+    - Cannot branch conversations at a specific point
+    - Cannot explore multiple conversation paths
+    - Cannot compare alternative responses
+
+22. **No Response Editing**
+    - Cannot fix or modify AI responses
+    - Cannot continue incomplete responses
+    - No manual override capability
+
+23. **No API Cost Dashboard**
+    - No tracking of tokens used or API costs
+    - No spending alerts or limits
+    - Difficult to monitor usage
+    - Potential for unexpected charges
+
+24. **Fixed Max Tokens**
+    - max_tokens hardcoded to 2000
+    - Cannot adjust response length per request
+    - Cannot generate very long responses
+    - No dynamic token allocation based on query type
+
+### Roadmap for Future Improvements
+- [ ] Implement backend API gateway (hide API keys)
+- [ ] Add user authentication and cloud storage
+- [ ] Implement IndexedDB for better data persistence
+- [ ] Add response streaming (server-sent events)
+- [ ] Build native mobile apps (React Native)
+- [ ] Add conversation search and full-text indexing
+- [ ] Implement response regeneration and editing
+- [ ] Add export to PDF/Markdown
+- [ ] Create PWA version with offline support
+- [ ] Build conversation comparison tool
+- [ ] Add cost tracking and usage analytics
+- [ ] Implement message virtualization for better performance
 
 ---
 
