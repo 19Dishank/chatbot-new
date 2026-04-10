@@ -113,15 +113,15 @@ The app follows a component-based architecture with centralized state management
 │  Header    │ │ChatUI  │          │   Ask    │
 │(Display)   │ │(Lazy)  │          │ (Input)  │
 └────────────┘ └────┬───┘          └─────┬────┘
-                    │                   │
-       ┌────────────┴─────────┐         │
-       │                      │         │
-  ┌────▼──────┐      ┌───────▼──────┐  │
-  │  Loader   │      │MarkdownRend  │  │
-  │ (Loading) │      │(Markdown/Code)  │
-  └───────────┘      └──────────────┘  │
-                                        │
-  ┌────────────────────────────────────┘
+                    │                    │
+       ┌────────────┴─────────┐          │
+       │                      │          │
+  ┌────▼──────┐      ┌───────▼───────┐   │
+  │  Loader   │      │MarkdownRend   │   │
+  │ (Loading) │      │(Markdown/Code)|   │
+  └───────────┘      └───────────────┘   │
+                                         │
+  ┌──────────────────────────────────────┘
   │ 
   ├─ Services Layer
   │  └─ generateContent.js
@@ -264,11 +264,8 @@ npm run preview  # Preview production build locally
 ### 1. **Multi-Model Support**
    Supports 8+ free-tier language models via OpenRouter API:
    - GPT-oss 120B (labeled as "GPT-4")
-   - Google Gemma 3 (27B)
    - NVIDIA Nemotron 3 Super (120B)
    - OpenRouter Free
-   - Meta Llama 3.3 (70B Instruct)
-   - QWEN Qwen3 Next (80B)
    - Liquid Thinking (1.2B)
    - Liquid Instruct (1.2B)
    
