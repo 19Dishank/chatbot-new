@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==================== SCROLLBAR STYLING ==================== */
+
+/* WebKit browsers (Chrome, Safari, Edge, Opera) */
+/* Webkit Browsers */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #121212;
+    border-left: 1px solid #222;
+    /* Subtle separation line */
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #555 0%, #222 100%);
+    border-radius: 4px;
+    border: 1px solid #121212;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #777 0%, #444 100%);
+    box-shadow: inset 0 0 5px rgba(255, 255, 255, 0.1);
+}
+
+/* Firefox Support */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #555555 #121212;
+}
+
+/* Dark theme scrollbar */
+/* @media (prefers-color-scheme: dark) {
+    ::-webkit-scrollbar-track {
+        background: rgba(31, 41, 55, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+        border-color: rgba(31, 41, 55, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 100%);
+        border-color: rgba(31, 41, 55, 0.8);
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+        background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    * {
+        scrollbar-color: #0f1218 rgba(31, 41, 55, 0.5);
+    }
+
+    *:hover {
+        scrollbar-color: #ffffff rgba(31, 41, 55, 0.8);
+    }
+} */
+
+@layer utilities {
+
+    /* ========== FORM ELEMENTS DARK MODE ========== */
+    select {
+        @apply dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 transition-colors;
+    }
+
+    option {
+        @apply dark:bg-gray-700 dark:text-gray-100 bg-white text-gray-900;
+    }
+
+    textarea {
+        @apply dark:bg-transparent dark:text-gray-100 dark:placeholder-gray-500;
+    }
+
+    input {
+        @apply dark:bg-gray-800 dark:text-gray-100 dark:border-gray-600 dark:placeholder-gray-500;
+    }
+
+    /* ========== SCROLLBAR DARK MODE ========== */
+    .dark ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .dark ::-webkit-scrollbar-track {
+        @apply bg-gray-900;
+    }
+
+    .dark ::-webkit-scrollbar-thumb {
+        @apply bg-gray-700 rounded hover:bg-gray-600;
+    }
+
+    .markdown-table {
+        @apply w-full border-collapse text-sm my-4;
+    }
+
+    .markdown-table th,
+    .markdown-table td {
+        @apply border border-gray-300 px-4 py-3 dark:border-gray-600 text-left;
+    }
+
+    .markdown-table th {
+        @apply bg-blue-50 dark:bg-gray-700 font-semibold text-gray-900 dark:text-white;
+    }
+
+    .markdown-table tr:nth-child(even) td {
+        @apply bg-gray-50 dark:bg-gray-800/50;
+    }
+
+    .markdown-table tr:hover td {
+        @apply bg-blue-50/50 dark:bg-gray-700/50 transition-colors;
+    }
+
+
+    /* ✅ Inline code ONLY */
+    p code,
+    li code {
+        @apply bg-gray-200 dark:bg-gray-800 px-2 py-1 rounded text-red-600 dark:text-red-400 text-sm font-mono;
+    }
+
+    /* Typography */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        @apply font-bold my-3 text-gray-900 dark:text-white;
+    }
+
+    h1 {
+        @apply text-xl;
+    }
+
+    h2 {
+        @apply text-lg;
+    }
+
+    h3 {
+        @apply text-base;
+    }
+
+    p {
+        @apply leading-relaxed my-2;
+    }
+
+    ul,
+    ol {
+        @apply my-3 pl-6;
+    }
+
+    li {
+        @apply my-1.5;
+    }
+
+    blockquote {
+        @apply border-l-4 border-blue-500 pl-4 italic text-gray-600 dark:text-gray-400 my-3;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fadeIn {
+        animation: fadeIn 0.3s ease-in-out;
+    }
+}
