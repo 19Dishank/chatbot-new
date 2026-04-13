@@ -14,7 +14,7 @@ const Ask = ({ query, setQuery, handleGenerateClick, handleKeyDown, loading, set
     ]
     // console.log(isChatSaved)
     const handleChange = useCallback((e) => {
-        if (!response.length <= 0) {
+        if (response.length > 0) {
             toast("Changing model in middle of conversation is not advisable", {
                 duration: 3000,
                 position: "top-center",

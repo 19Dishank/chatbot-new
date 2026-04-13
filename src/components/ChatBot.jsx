@@ -49,11 +49,20 @@ const ChatBot = () => {
             });
         } catch (err) {
             console.error("[OpenRouter] Error:", err);
+            setError(err.message || "Failed to generate response. Please try again.");
         } finally {
             setQuery("");
             setLoading(false);
         }
     }, [query, model, response])
+
+    const handleKeyDown = useCallback((e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            handleGenerateClick();
+        }
+    }, [handleGenerateClick]);
+
     // Auto-save when user leaves the page
     useEffect(() => {
         const handleBeforeUnload = () => {
@@ -63,12 +72,6 @@ const ChatBot = () => {
         window.addEventListener('beforeunload', handleBeforeUnload);
         return () => window.removeEventListener('beforeunload', handleBeforeUnload);
     }, [currentChatId, response]);
-
-    // const handleKeyDown = (e) => {
-    //   if (e.key === "Enter") {
-    //     handleGenerateClick();
-    //   }
-    // };
 
     const handleSaveConvo = useCallback(() => {
         // If chat is already saved, update it instead of creating new
@@ -212,6 +215,7 @@ const ChatBot = () => {
                         isChatSaved={isChatSaved}
                         setModel={setModel}
                         handleGenerateClick={handleGenerateClick}
+                        handleKeyDown={handleKeyDown}
                         loading={loading}
                         query={query}
                         setQuery={setQuery}

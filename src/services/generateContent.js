@@ -9,11 +9,6 @@ export const generateContent = async (
       role: "system",
       content: SYSTEM_PROMPT,
     },
-    {
-      role: "user",
-      request: "Hi",
-      response: "Hello!",
-    },
   ],
 ) => {
   try {
